@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairos ご提案｜会員制サイト群のCMS再構築</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest: #1F3A2E;
+    --forest-dark: #12241C;
+    --paper: #E9EBE3;
+    --paper-deep: #DEE1D6;
+    --gold: #C9A961;
+    --gold-soft: #E4D3A5;
+    --slate: #4A6670;
+    --ink: #23261F;
+    --white: #FCFCF8;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'Noto Sans JP', sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.85;
+    font-weight:400;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4{
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:900;
+    letter-spacing:0.02em;
+  }
+  .mono{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.08em;
+  }
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+  a{ text-decoration:none; }
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 80% -10%, rgba(201,169,97,0.18), transparent 55%),
+      linear-gradient(160deg, var(--forest-dark) 0%, var(--forest) 55%, #1B3327 100%);
+    color:var(--white);
+    display:flex;
+    align-items:center;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:64px 64px;
+    pointer-events:none;
+  }
+  .keyhole{
+    position:absolute;
+    right:-40px;
+    top:50%;
+    transform:translateY(-50%);
+    width:420px;
+    height:420px;
+    opacity:0.9;
+  }
+  .keyhole .ring{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    border:1.5px solid rgba(201,169,97,0.35);
+  }
+  .keyhole .ring.r2{ inset:40px; border-color:rgba(201,169,97,0.22); }
+  .keyhole .ring.r3{ inset:80px; border-color:rgba(201,169,97,0.15); }
+  .keyhole .core{
+    position:absolute;
+    left:50%; top:44%;
+    transform:translate(-50%,-50%);
+    width:70px; height:70px;
+    background:radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 60%, #a4813f 100%);
+    border-radius:50%;
+    box-shadow:0 0 40px rgba(201,169,97,0.4);
+  }
+  .keyhole .stem{
+    position:absolute;
+    left:50%; top:62%;
+    transform:translateX(-50%);
+    width:26px; height:78px;
+    background:linear-gradient(180deg, var(--gold), #a4813f);
+    clip-path:polygon(50% 0%, 100% 20%, 74% 100%, 26% 100%, 0% 20%);
+  }
+  .hero-inner{
+    position:relative;
+    z-index:2;
+    padding:140px 0 100px;
+    width:100%;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-size:0.78rem;
+    color:var(--gold-soft);
+    border:1px solid rgba(201,169,97,0.4);
+    padding:7px 16px;
+    border-radius:999px;
+    margin-bottom:36px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:6px;height:6px;border-radius:50%;
+    background:var(--gold);
+  }
+  .hero h1{
+    font-size:clamp(2.1rem, 4.6vw, 3.6rem);
+    line-height:1.5;
+    max-width:680px;
+    margin-bottom:28px;
+  }
+  .hero h1 .accent{ color:var(--gold-soft); }
+  .hero p.lead{
+    max-width:560px;
+    font-size:1.02rem;
+    color:#D9DED4;
+    font-weight:300;
+    margin-bottom:44px;
+  }
+  .hero .from{
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .hero .from .line{
+    width:44px; height:1px; background:rgba(255,255,255,0.4);
+  }
+  .hero .from span{
+    font-size:0.85rem;
+    letter-spacing:0.15em;
+    color:#B9C4B7;
+  }
+
+  /* ===== SECTION COMMON ===== */
+  section{ padding:110px 0; position:relative; }
+  .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem;
+    color:var(--slate);
+    letter-spacing:0.18em;
+    margin-bottom:18px;
+    display:block;
+  }
+  .sec-title{
+    font-size:clamp(1.5rem, 3vw, 2.1rem);
+    margin-bottom:20px;
+    color:var(--forest-dark);
+  }
+  .sec-lead{
+    max-width:640px;
+    color:#4C4F44;
+    font-weight:300;
+    margin-bottom:56px;
+  }
+
+  /* ===== UNDERSTANDING ===== */
+  .understand{
+    background:var(--white);
+  }
+  .understand-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+    align-items:start;
+  }
+  .quote-block{
+    background:var(--forest);
+    color:var(--white);
+    padding:44px 40px;
+    border-radius:4px;
+    position:relative;
+  }
+  .quote-block::before{
+    content:"“";
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size:5rem;
+    color:var(--gold);
+    position:absolute;
+    top:-10px; left:24px;
+    opacity:0.5;
+  }
+  .quote-block p{
+    font-size:1.08rem;
+    font-weight:500;
+    line-height:1.9;
+    position:relative;
+    z-index:1;
+  }
+  .issue-list{
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+  }
+  .issue-item{
+    display:flex;
+    gap:16px;
+    padding:20px 0;
+    border-bottom:1px solid var(--paper-deep);
+  }
+  .issue-item .num{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--gold);
+    font-weight:600;
+    font-size:0.9rem;
+    flex-shrink:0;
+    padding-top:2px;
+  }
+  .issue-item p{
+    font-size:0.94rem;
+    color:#3B3E33;
+  }
+  .issue-item strong{
+    display:block;
+    color:var(--forest-dark);
+    font-weight:700;
+    margin-bottom:4px;
+    font-size:0.98rem;
+  }
+
+  /* ===== LAYER VISUAL (multiple sites) ===== */
+  .layer-vis{
+    position:relative;
+    height:200px;
+    margin:10px auto 0;
+    max-width:260px;
+  }
+  .layer-vis .layer{
+    position:absolute;
+    width:220px; height:140px;
+    border-radius:6px;
+    border:1.5px solid rgba(201,169,97,0.5);
+    background:linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
+    backdrop-filter:blur(1px);
+  }
+  .layer-vis .layer.l1{ top:40px; left:0; z-index:1; opacity:0.5; }
+  .layer-vis .layer.l2{ top:20px; left:20px; z-index:2; opacity:0.75; }
+  .layer-vis .layer.l3{ top:0; left:40px; z-index:3; background:linear-gradient(135deg, rgba(201,169,97,0.15), rgba(255,255,255,0.03)); }
+
+  /* ===== VALUES ===== */
+  .values{
+    background:var(--paper);
+  }
+  .value-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:28px;
+  }
+  .value-card{
+    background:var(--white);
+    border:1px solid var(--paper-deep);
+    border-top:3px solid var(--gold);
+    padding:34px 28px;
+    border-radius:2px;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .value-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 18px 30px rgba(31,58,46,0.1);
+  }
+  .value-card .vnum{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--slate);
+    font-size:0.85rem;
+    margin-bottom:16px;
+    display:block;
+  }
+  .value-card h3{
+    font-size:1.08rem;
+    color:var(--forest-dark);
+    margin-bottom:12px;
+    line-height:1.5;
+  }
+  .value-card p{
+    font-size:0.88rem;
+    color:#54574A;
+    font-weight:300;
+  }
+  .value-card.wide{
+    grid-column:span 1;
+  }
+
+  /* ===== TIMELINE ===== */
+  .timeline-sec{
+    background:var(--forest-dark);
+    color:var(--white);
+  }
+  .timeline-sec .sec-title{ color:var(--white); }
+  .timeline-sec .sec-lead{ color:#B9C4B7; }
+  .timeline{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0;
+    counter-reset:step;
+  }
+  .tl-step{
+    flex:1 1 200px;
+    position:relative;
+    padding:28px 24px 28px 0;
+    border-left:1px solid rgba(201,169,97,0.3);
+    padding-left:28px;
+  }
+  .tl-step::before{
+    content:"";
+    position:absolute;
+    left:-6px; top:30px;
+    width:11px; height:11px;
+    border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 0 4px rgba(201,169,97,0.15);
+  }
+  .tl-step .tl-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem;
+    color:var(--gold-soft);
+    display:block;
+    margin-bottom:10px;
+  }
+  .tl-step h4{
+    font-size:1.02rem;
+    margin-bottom:10px;
+    color:var(--white);
+  }
+  .tl-step p{
+    font-size:0.85rem;
+    color:#AEB8AC;
+    font-weight:300;
+  }
+  .tl-note{
+    margin-top:50px;
+    padding:24px 28px;
+    background:rgba(201,169,97,0.08);
+    border:1px solid rgba(201,169,97,0.25);
+    border-radius:4px;
+    font-size:0.9rem;
+    color:#DCE2D6;
+    font-weight:300;
+  }
+  .tl-note strong{ color:var(--gold-soft); font-weight:700; }
+
+  /* ===== CLOSING ===== */
+  .closing{
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(201,169,97,0.15), transparent 55%),
+      var(--forest);
+    color:var(--white);
+    text-align:center;
+    padding:130px 0;
+  }
+  .closing .tag{ color:var(--gold-soft); justify-content:center; text-align:center; margin:0 auto 20px; }
+  .closing h2{
+    font-size:clamp(1.7rem, 4vw, 2.6rem);
+    max-width:700px;
+    margin:0 auto 24px;
+    line-height:1.6;
+  }
+  .closing p.sub{
+    max-width:520px;
+    margin:0 auto 46px;
+    color:#C9D2C4;
+    font-weight:300;
+  }
+  .cta-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    background:var(--gold);
+    color:var(--forest-dark);
+    padding:18px 42px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:1rem;
+    letter-spacing:0.04em;
+    box-shadow:0 20px 40px rgba(0,0,0,0.25);
+    transition:transform .2s ease;
+  }
+  .cta-btn:hover{ transform:translateY(-3px); }
+  .closing-foot{
+    margin-top:60px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    color:#8FA091;
+    letter-spacing:0.1em;
+  }
+
+  footer{
+    background:var(--forest-dark);
+    color:#7E8C7B;
+    text-align:center;
+    padding:30px 0;
+    font-size:0.78rem;
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.08em;
+  }
+
+  @media (max-width: 860px){
+    .understand-grid{ grid-template-columns:1fr; }
+    .value-grid{ grid-template-columns:1fr 1fr; }
+    .keyhole{ opacity:0.35; width:300px; height:300px; right:-80px; }
+    .hero-inner{ padding:120px 0 80px; }
+  }
+  @media (max-width: 560px){
+    .wrap{ padding:0 22px; }
+    section{ padding:80px 0; }
+    .value-grid{ grid-template-columns:1fr; }
+    .layer-vis{ display:none; }
+    .quote-block{ padding:32px 26px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="keyhole">
+      <div class="ring"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="core"></div>
+      <div class="stem"></div>
+    </div>
+    <div class="wrap hero-inner">
+      <span class="eyebrow mono">PROPOSAL FOR PEOPLEPOCKET</span>
+      <h1>招待制の扉は変えず、<br><span class="accent">土台だけ</span>を建て替える。</h1>
+      <p class="lead">
+        WordPressの「メンバー機能」に頼ってきた会員制サイト群を、生成AIを前提とした開発体制でCMSごと載せ替える。
+        Kairosは、この案件を単発の受託ではなく、Peoplepocket様と共に育てる「ストック案件」として捉え、ご提案いたします。
+      </p>
+      <div class="from">
+        <div class="line"></div>
+        <span>KAIROS — Web制作・システム開発チーム</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== UNDERSTANDING ===== -->
+  <section class="understand">
+    <div class="wrap">
+      <span class="tag">01 / UNDERSTANDING</span>
+      <h2 class="sec-title">この案件、私たちはこう理解しています。</h2>
+      <p class="sec-lead">
+        「会社ホムペに毛が生えた程度」という言葉の裏に、実は複数サイト×会員機能×限られた予算という、地味だが手を抜けない条件が並んでいます。
+      </p>
+
+      <div class="understand-grid">
+        <div class="quote-block">
+          <p>
+            これは"作り直し"ではなく"引っ越し"です。中身（コンテンツ・会員・関係性）はそのままに、
+            土台（CMS）だけを、より軽く・より速く・より長く使えるものに替える。
+            そのために生成AIを前提にした開発体制を組む——という発想に、私たちは強く共感しています。
+          </p>
+        </div>
+
+        <div class="issue-list">
+          <div class="issue-item">
+            <span class="num mono">01</span>
+            <p><strong>複数サイト＝1設計図の量産</strong>デザイン違い・機能同一という条件は、共通基盤を1つ作り込めば横展開できる案件です。ここに生成AI活用の効果が最も出ます。</p>
+          </div>
+          <div class="issue-item">
+            <span class="num mono">02</span>
+            <p><strong>会員機能はシンプルだが移行がキモ</strong>「限定記事」「自己紹介」というWPメンバー機能相当を、別CMS上で違和感なく再現する必要があります。</p>
+          </div>
+          <div class="issue-item">
+            <span class="num mono">03</span>
+            <p><strong>40コーナーの中身は一様ではない</strong>外部リンク10・投稿パラメータ10・その他20。すべてを同じ扱いで作らない設計判断が必要です。</p>
+          </div>
+          <div class="issue-item">
+            <span class="num mono">04</span>
+            <p><strong>低予算＝低品質ではない</strong>生成AIで工数を圧縮し、単価を落とさず双方が得をする形にする——この発想への理解と実行力が問われています。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VALUES ===== -->
+  <section class="values">
+    <div class="wrap">
+      <span class="tag">02 / WHAT KAIROS BRINGS</span>
+      <h2 class="sec-title">Kairosがご提供できること</h2>
+      <p class="sec-lead">
+        「言われたことをやる」のではなく、設計から巻き取るディレクション型のパートナーシップをご提案します。
+      </p>
+
+      <div class="value-grid">
+        <div class="value-card">
+          <span class="vnum mono">VALUE 01</span>
+          <h3>生成AI前提の高速開発体制</h3>
+          <p>要件定義・コンポーネント設計・実装補助まで生成AIを組み込んだフローで対応。1〜2週間という短納期を、無理な残業ではなく仕組みで実現します。</p>
+        </div>
+        <div class="value-card">
+          <span class="vnum mono">VALUE 02</span>
+          <h3>「1基盤・複数展開」アーキテクチャ</h3>
+          <p>Laravel（またはPHP）で共通コアを設計し、デザイン差分のみをテーマ層で吸収。複数サイトを個別に作り直すコストを最小化します。</p>
+          <div class="layer-vis">
+            <div class="layer l1"></div>
+            <div class="layer l2"></div>
+            <div class="layer l3"></div>
+          </div>
+        </div>
+        <div class="value-card">
+          <span class="vnum mono">VALUE 03</span>
+          <h3>会員機能のそのまま移植＋整理</h3>
+          <p>限定記事閲覧・自己紹介機能をWPメンバー相当で再現しつつ、40コーナーを「外部リンク／投稿型／固定」に整理し、無駄のない構造に再設計します。</p>
+        </div>
+        <div class="value-card">
+          <span class="vnum mono">VALUE 04</span>
+          <h3>受け身にならないディレクション</h3>
+          <p>仕様の不明点や優先順位は、こちらから整理してご提示。「言われたことだけ」ではなく、判断材料をお渡ししながら伴走します。</p>
+        </div>
+        <div class="value-card">
+          <span class="vnum mono">VALUE 05</span>
+          <h3>気長な関係を前提にした対応</h3>
+          <p>単発の高単価案件ではなく、ストックとして継続的にお付き合いする前提でのご提案です。オンライン打ち合わせ・即応対応も問題ございません。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TIMELINE ===== -->
+  <section class="timeline-sec">
+    <div class="wrap">
+      <span class="tag">03 / SCHEDULE IMAGE</span>
+      <h2 class="sec-title">進め方・スケジュールイメージ</h2>
+      <p class="sec-lead">年内納品を見据え、着手から実装完了までを短期集中で進行するプランです。</p>
+
+      <div class="timeline">
+        <div class="tl-step">
+          <span class="tl-tag mono">STEP 01 ・ 2-3日</span>
+          <h4>ヒアリング・棚卸し</h4>
+          <p>40コーナーの分類、会員機能の要件、複数サイトの差分をリスト化します。</p>
+        </div>
+        <div class="tl-step">
+          <span class="tl-tag mono">STEP 02 ・ 3-4日</span>
+          <h4>共通基盤・移行設計</h4>
+          <p>Laravelベースのコア構造とデータ移行方針を確定。デザイン差分の吸収方法を設計します。</p>
+        </div>
+        <div class="tl-step">
+          <span class="tl-tag mono">STEP 03 ・ 5-7日</span>
+          <h4>AI活用による実装</h4>
+          <p>生成AIを活用し、コア機能と会員機能を実装。複数サイトへ横展開します。</p>
+        </div>
+        <div class="tl-step">
+          <span class="tl-tag mono">STEP 04 ・ 2-3日</span>
+          <h4>検証・調整</h4>
+          <p>会員ログイン・限定記事・自己紹介機能を中心に動作確認、微調整を行います。</p>
+        </div>
+        <div class="tl-step">
+          <span class="tl-tag mono">STEP 05</span>
+          <h4>納品・引き渡し</h4>
+          <p>サーバー移管はクライアント側想定のもと、納品と運用の引き継ぎを行います。</p>
+        </div>
+      </div>
+
+      <div class="tl-note">
+        <strong>Note.</strong> 上記は目安であり、実際の工数・進行はヒアリング後に改めて具体的な工程表としてご提示いたします。まずは概算の進め方としてご参考ください。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CLOSING ===== -->
+  <section class="closing">
+    <div class="wrap">
+      <span class="tag mono">04 / NEXT ACTION</span>
+      <h2>低コストで、楽に、質の高いものを。<br>その考えに、私たちも賛同します。</h2>
+      <p class="sub">
+        まずは一度オンラインで、40コーナーの内容や現行WordPressの構成を共有いただければ、具体的な工数感と進め方をすり合わせさせていただきます。
+      </p>
+      <a href="#" class="cta-btn">Kairosに相談してみる ＞</a>
+      <div class="closing-foot">KAIROS — WEB & SYSTEM DEVELOPMENT TEAM</div>
+    </div>
+  </section>
+
+  <footer>
+    © KAIROS. Proposal document for Peoplepocket — CMS Migration Project.
+  </footer>
+
+</body>
+</html>
